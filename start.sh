@@ -1,8 +1,19 @@
 #!/bin/bash
-set -e
 
-MODEL_DIR="/runpod-volume/models"
-MODEL_PATH="${MODEL_PATH:-/runpod-volume/models/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf}"
+# Kein "set -e" - wir behandeln Fehler selbst damit der Container nicht lautlos abstürzt
+
+# Fallback auf /tmp/models wenn kein Network Volume gemountet ist
+if [ -d "/runpod-volume" ]; then
+    MODEL_DIR="/runpod-volume/models"
+    DEFAULT_MODEL_PATH="/runpod-volume/models/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+else
+    echo "WARNUNG: Kein Network Volume gefunden, nutze /tmp/models (kein Persistenz!)"
+    MODEL_DIR="/tmp/models"
+    DEFAULT_MODEL_PATH="/tmp/models/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+fi
+
+MODEL_DIR="${MODEL_DIR}"
+MODEL_PATH="${MODEL_PATH:-${DEFAULT_MODEL_PATH}}"
 MODEL_NAME="${MODEL_NAME:-unsloth/Qwen3.6-35B-A3B-MTP-GGUF}"
 MODEL_FILE="${MODEL_FILE:-UD-IQ4_XS/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf}"
 LLAMA_PORT="${LLAMA_PORT:-8080}"
